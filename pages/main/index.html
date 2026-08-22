@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关系画像手账</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap');
+
+  :root {
+    --bg: #FFF5F7;
+    --bg-soft: #FFFFFF;
+    --accent: #FF8FAB;
+    --accent-deep: #E8678C;
+    --accent-soft: #FFD6E8;
+    --accent-soft2: #FFE9F1;
+    --text-main: #4A4458;
+    --text-sub: #9B8FA8;
+    --line: #FFE3ED;
+    --tag-couple-bg: #FF8FAB;
+    --tag-couple-text: #ffffff;
+    --shadow: 0 8px 24px rgba(255, 143, 171, 0.18);
+    --danger: #E0567A;
+
+    /* 伴侣专属玫金配色：跨主题固定不变，让伴侣关系始终保持特殊质感 */
+    --couple-rose: #E8A0AE;
+    --couple-gold: #D4AF6A;
+    --couple-gold-light: #F0DDB0;
+    --couple-bg-1: #FFF0E8;
+    --couple-bg-2: #FBE2E8;
+    --couple-bg-3: #F5DCC8;
+    --couple-text: #6B4A3D;
+    --couple-shadow: 0 10px 30px rgba(212, 175, 106, 0.35), 0 2px 8px rgba(232, 160, 174, 0.25);
+  }
+  [data-theme="lavender"] {
+    --bg: #F5F2FF; --bg-soft: #FFFFFF; --accent: #B19CD9; --accent-deep: #9277C2;
+    --accent-soft: #E0D4FF; --accent-soft2: #EEE7FF; --text-main: #45405C;
+    --text-sub: #9690AD; --line: #EBE3FF; --tag-couple-bg: #B19CD9; --tag-couple-text: #ffffff;
+    --shadow: 0 8px 24px rgba(177, 156, 217, 0.2);
+  }
+  [data-theme="mist"] {
+    --bg: #EEF3FB; --bg-soft: #FFFFFF; --accent: #7B9FD9; --accent-deep: #5F84C4;
+    --accent-soft: #D6E4FF; --accent-soft2: #E8EFFC; --text-main: #3A4258;
+    --text-sub: #8C9AB8; --line: #DCE6FA; --tag-couple-bg: #7B9FD9; --tag-couple-text: #ffffff;
+    --shadow: 0 8px 24px rgba(123, 159, 217, 0.2);
+  }
+  [data-theme="mono"] {
+    --bg: #FAFAFA; --bg-soft: #FFFFFF; --accent: #2B2B2B; --accent-deep: #000000;
+    --accent-soft: #E8E8E8; --accent-soft2: #F2F2F2; --text-main: #1F1F1F;
+    --text-sub: #9A9A9A; --line: #E5E5E5; --tag-couple-bg: #1F1F1F; --tag-couple-text: #ffffff;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text-main);
+    font-family: "Noto Sans SC", sans-serif;
+    transition: background 0.4s ease, color 0.4s ease;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 10px; position: sticky; top: 0; background: var(--bg); z-index: 50;
+  }
+  .brand { display: flex; align-items: baseline; gap: 8px; }
+  .brand .deco { font-family: "Zhi Mang Xing", cursive; font-size: 28px; color: var(--accent-deep); }
+  .brand .sub { font-size: 11px; color: var(--text-sub); letter-spacing: 0.5px; }
+  .theme-switch { display: flex; gap: 6px; }
+  .theme-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .theme-dot.active { border-color: var(--text-main); }
+  .theme-dot[data-t="strawberry"] { background: linear-gradient(135deg,#FF8FAB,#FFD6E8); }
+  .theme-dot[data-t="lavender"] { background: linear-gradient(135deg,#B19CD9,#E0D4FF); }
+  .theme-dot[data-t="mist"] { background: linear-gradient(135deg,#7B9FD9,#D6E4FF); }
+  .theme-dot[data-t="mono"] { background: linear-gradient(135deg,#1F1F1F,#E8E8E8); }
+
+  .main-tabs { display: flex; gap: 6px; padding: 6px 20px 16px; overflow-x: auto; }
+  .main-tab {
+    flex: none; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    color: var(--text-sub); background: var(--bg-soft); border: 1px solid var(--line);
+    cursor: pointer; white-space: nowrap; transition: all 0.25s ease;
+  }
+  .main-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: var(--shadow); }
+
+  .layout {
+    display: grid; grid-template-columns: 280px 1fr; gap: 18px;
+    padding: 0 20px 100px; max-width: 1180px; margin: 0 auto;
+  }
+
+  .user-list-panel {
+    background: var(--bg-soft); border-radius: 22px; padding: 16px; height: fit-content;
+    box-shadow: var(--shadow); border: 1px solid var(--line);
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 700; color: var(--text-sub); margin: 4px 8px 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-title .count { background: var(--accent-soft); color: var(--accent-deep); border-radius: 999px; padding: 2px 9px; font-size: 11px; }
+  .user-card {
+    display: flex; align-items: center; gap: 10px; padding: 10px 10px; border-radius: 16px;
+    cursor: pointer; margin-bottom: 4px; transition: background 0.2s ease; position: relative;
+  }
+  .user-card:hover { background: var(--accent-soft2); }
+  .user-card.active { background: var(--accent-soft); }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+    color: var(--accent-deep); font-weight: 700; flex: none; overflow: hidden;
+    border: 2px solid var(--bg-soft); box-shadow: 0 0 0 1px var(--line);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar-lg {
+    width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none;
+    border: 3px solid var(--bg-soft); box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    background: var(--accent-soft); color: var(--accent-deep); font-weight: 700;
+  }
+  .avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .user-meta { flex: 1; min-width: 0; }
+  .user-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-sub { font-size: 11px; color: var(--text-sub); }
+  .mini-tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; flex: none; }
+  .mini-tag.couple {
+    background: linear-gradient(135deg, var(--couple-rose), var(--couple-gold));
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(212, 175, 106, 0.4);
+  }
+  .empty-hint { text-align: center; padding: 30px 10px; color: var(--text-sub); font-size: 12.5px; }
+
+  .detail { display: flex; flex-direction: column; gap: 16px; }
+  .card { background: var(--bg-soft); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+
+  .relation-card { position: relative; overflow: hidden; }
+  .relation-card::after {
+    content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px;
+    border-radius: 50%; background: var(--accent-soft2); z-index: 0;
+  }
+
+  /* 伴侣专属卡面：克制版——只留轻薄渐变背景 + 细边框区分，去掉动画/重阴影/装饰星星 */
+  .relation-card.is-couple {
+    background: linear-gradient(150deg, var(--couple-bg-1) 0%, var(--couple-bg-2) 100%);
+    border: 1px solid var(--couple-gold-light);
+  }
+  .relation-card.is-couple .relation-name,
+  .relation-card.is-couple .attitude-line,
+  .relation-card.is-couple .favour-range,
+  .relation-card.is-couple .admin-note { color: var(--couple-text); }
+  .relation-card.is-couple .relation-name .deco-hi { color: var(--couple-gold); }
+  .relation-card.is-couple .relation-id { color: rgba(107, 74, 61, 0.6); }
+  .relation-card.is-couple .attitude-line,
+  .relation-card.is-couple .admin-note {
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .relation-card.is-couple .attitude-line b { color: var(--couple-gold); }
+  .relation-card.is-couple .avatar-lg {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--couple-gold-light);
+  }
+  .crown-badge {
+    position: absolute; top: -6px; left: -6px; font-size: 15px;
+    z-index: 2;
+  }
+
+  /* 关系卡顶部：横向名片式布局 */
+  .relation-top {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 12px 14px; position: relative; z-index: 1;
+  }
+  .relation-top-identity { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+  .relation-top-meta { min-width: 0; }
+  .relation-name { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .relation-name .deco-hi { font-family: "Zhi Mang Xing", cursive; color: var(--accent-deep); font-size: 14px; margin-left: 6px; }
+  .relation-id { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+  /* 关系印章/标签：百搭设计——底色跟随当前主题强调色，金色只作为细描边点缀，
+     这样无论切换到哪套配色主题，伴侣标签都不会显得突兀，但仍有别于普通关系标签 */
+  .stamp {
+    padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: var(--tag-couple-bg); color: var(--tag-couple-text); box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 4px; white-space: nowrap; cursor: pointer; flex: none;
+  }
+  .stamp.couple-stamp {
+    background: var(--accent);
+    border: 1.5px solid var(--couple-gold-light);
+  }
+  .stamp .pin { font-size: 10px; background: rgba(255,255,255,0.35); padding: 1px 6px; border-radius: 999px; }
+
+  .attitude-line {
+    margin-top: 12px; font-size: 12px; color: var(--text-sub); position: relative; z-index: 1;
+    background: var(--accent-soft2); padding: 8px 12px; border-radius: 12px;
+  }
+  .attitude-line b { color: var(--accent-deep); }
+
+  .favour-row { display: flex; align-items: center; gap: 18px; margin-top: 16px; position: relative; z-index: 1; }
+  .favour-ring {
+    width: 88px; height: 88px; border-radius: 50%; flex: none;
+    background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--accent-soft2) 0);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .favour-ring::before { content: ""; position: absolute; width: 68px; height: 68px; border-radius: 50%; background: var(--bg-soft); }
+  .favour-num { position: relative; z-index: 1; font-size: 19px; font-weight: 800; color: var(--accent-deep); }
+  .favour-info { flex: 1; }
+  .favour-range { font-size: 11.5px; color: var(--text-sub); margin-bottom: 6px; }
+  .tag-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rel-tag { font-size: 12px; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; cursor: pointer; }
+  .rel-tag.add { background: transparent; border: 1.5px dashed var(--line); color: var(--text-sub); }
+
+  .slider-row { margin-top: 16px; position: relative; z-index: 1; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+  .admin-note {
+    margin-top: 14px; font-size: 11.5px; color: var(--text-sub); background: var(--accent-soft2);
+    border-radius: 12px; padding: 8px 12px; position: relative; z-index: 1;
+  }
+  .admin-note b { color: var(--accent-deep); }
+
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .section-title .deco-hi { font-family: "Zhi Mang Xing", cursive; color: var(--accent-deep); font-size: 14px; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .field-item { background: var(--accent-soft2); border-radius: 14px; padding: 10px 14px; cursor: text; transition: background 0.2s; }
+  .field-item:hover { background: var(--accent-soft); }
+  .field-label { font-size: 10.5px; color: var(--text-sub); margin-bottom: 3px; }
+  .field-value { font-size: 13.5px; font-weight: 600; outline: none; }
+  .field-value.empty { color: var(--text-sub); font-weight: 400; }
+  .field-item.add-field { display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--line); background: transparent; color: var(--text-sub); font-size: 12.5px; cursor: pointer; }
+
+  .note-row { font-size: 12.5px; background: var(--accent-soft2); padding: 7px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .note-row span.del { color: var(--text-sub); cursor: pointer; font-size: 11px; }
+
+  textarea.prompt-box {
+    width: 100%; min-height: 110px; border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+    font-size: 12.5px; font-family: inherit; background: var(--accent-soft2); color: var(--text-main); resize: vertical;
+  }
+  .btn-primary { background: var(--accent); color: #fff; border: none; padding: 8px 20px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .btn-primary:disabled { opacity: 0.5; cursor: default; }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--line); color: var(--text-sub); padding: 7px 16px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-row:hover { background: var(--accent-soft2); border-radius: 10px; }
+  .rank-no { width: 22px; text-align: center; font-size: 12px; font-weight: 700; color: var(--accent-deep); }
+  .rank-bar-bg { flex: 1; height: 8px; background: var(--accent-soft2); border-radius: 999px; overflow: hidden; }
+  .rank-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .rank-val { font-size: 12px; font-weight: 700; width: 36px; text-align: right; }
+
+  .relation-config-list { display: flex; flex-direction: column; gap: 8px; }
+  .relation-config-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--accent-soft2); border-radius: 14px; flex-wrap: wrap; }
+  .relation-config-item input[type=text] { border: none; background: transparent; font-size: 13px; font-weight: 600; color: var(--text-main); width: 90px; outline: none; }
+  .relation-config-item input[type=number] { border: 1px solid var(--line); background: var(--bg-soft); border-radius: 8px; width: 64px; padding: 3px 6px; font-size: 12px; }
+  .relation-config-item .range-text { font-size: 11.5px; color: var(--text-sub); flex: 1; display: flex; gap: 6px; align-items: center; }
+  .lock-badge { font-size: 10px; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+  .lock-badge.off { background: var(--accent-soft); color: var(--text-sub); }
+  .del-level { color: var(--danger); cursor: pointer; font-size: 12px; }
+
+  .reject-row { padding: 12px; background: var(--accent-soft2); border-radius: 14px; margin-bottom: 10px; }
+  .reject-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .reject-count { background: var(--danger); color: #fff; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+  .reject-history-item { font-size: 12px; color: var(--text-sub); padding: 4px 0; border-top: 1px dashed var(--line); }
+  .reject-history-item:first-child { border-top: none; }
+
+  /* 弹窗 */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none;
+    align-items: center; justify-content: center; z-index: 200; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: var(--bg-soft); border-radius: 20px; padding: 22px; max-width: 320px; width: 100%; box-shadow: var(--shadow); }
+  .modal-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .modal-body { font-size: 13px; color: var(--text-sub); margin-bottom: 18px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  .rel-picker-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 280px; overflow-y: auto; }
+  .rel-picker-item {
+    padding: 10px 14px; border-radius: 12px; background: var(--accent-soft2); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600;
+  }
+  .rel-picker-item.disabled { opacity: 0.45; cursor: not-allowed; }
+  .rel-picker-item .lock { font-size: 10px; color: var(--text-sub); font-weight: 400; }
+
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--text-main); color: var(--bg-soft); padding: 10px 22px; border-radius: 999px;
+    font-size: 12.5px; opacity: 0; transition: all 0.3s ease; z-index: 300; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .bottom-tabs { display: none; }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; padding: 0 14px 90px; }
+    .user-list-panel { padding: 12px; }
+    .user-list-panel .panel-title { display: none; }
+    #userListContent { display: flex; overflow-x: auto; gap: 4px; -webkit-overflow-scrolling: touch; }
+    .user-card { flex-direction: column; width: 70px; flex: none; text-align: center; gap: 6px; margin-bottom: 0; }
+    .user-meta { display: none; }
+    .main-tabs { display: none; }
+    .bottom-tabs {
+      display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-soft);
+      border-top: 1px solid var(--line); padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      justify-content: space-around; z-index: 100; box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+    }
+    .bottom-tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--text-sub); font-weight: 600; background: none; border: none; }
+    .bottom-tab.active { color: var(--accent-deep); }
+    .bottom-tab .ic { font-size: 18px; }
+    .field-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body data-theme="strawberry">
+
+<div class="topbar">
+  <div class="brand">
+    <span class="deco">关系画像手账</span>
+    <span class="sub">RELATION &amp; PORTRAIT</span>
+  </div>
+  <div class="theme-switch">
+    <div class="theme-dot active" data-t="strawberry" onclick="setTheme('strawberry', this)"></div>
+    <div class="theme-dot" data-t="lavender" onclick="setTheme('lavender', this)"></div>
+    <div class="theme-dot" data-t="mist" onclick="setTheme('mist', this)"></div>
+    <div class="theme-dot" data-t="mono" onclick="setTheme('mono', this)"></div>
+  </div>
+</div>
+
+<div class="main-tabs">
+  <div class="main-tab active" data-tab="overview">用户详情</div>
+  <div class="main-tab" data-tab="list">好感度列表</div>
+  <div class="main-tab" data-tab="relations">关系等级配置</div>
+  <div class="main-tab" data-tab="rejects">拒答记录</div>
+</div>
+
+<div class="layout">
+
+  <div class="user-list-panel" id="userListPanel">
+    <div class="panel-title">全部用户 <span class="count" id="userCount">0</span></div>
+    <div id="userListContent"><div class="empty-hint">加载中…</div></div>
+  </div>
+
+  <div class="detail">
+
+    <div class="tab-panel" data-panel="overview">
+      <div id="overviewContent">
+        <div class="card"><div class="empty-hint">从左侧选择一个用户查看详情</div></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="list" style="display:none;">
+      <div class="card">
+        <div class="section-title">我最喜欢的人 <span class="deco-hi">排个序看看</span></div>
+        <div id="rankingContent"><div class="empty-hint">加载中…</div></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="section-title">分组好感度上限 <span class="deco-hi">谁能走多远</span></div>
+        <div class="field-grid" id="groupLimitContent"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="relations" style="display:none;">
+      <div class="card">
+        <div class="section-title">关系等级配置 <span class="deco-hi">我们是什么关系</span></div>
+        <div class="relation-config-list" id="relationLevelList"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:14px;">
+          <div class="relation-config-item" style="border:1.5px dashed var(--line); background:transparent; justify-content:center; color:var(--text-sub); cursor:pointer; flex:1;" onclick="addRelationLevel()">
+            + 添加新关系等级
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn-primary" onclick="saveRelationLevels()">保存关系等级</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-title">提示词设置 <span class="deco-hi">悄悄话怎么说</span></div>
+        <div class="field-label" style="margin-bottom:6px;">好感度系统提示词</div>
+        <textarea class="prompt-box" id="favourPromptBox" placeholder="编辑AI如何理解好感度变化、关系判断逻辑…"></textarea>
+        <div class="field-label" style="margin:14px 0 6px;">拒答（门禁）规则提示词</div>
+        <textarea class="prompt-box" id="noreplyPromptBox" placeholder="编辑好感度极低时AI可以选择不回复的具体规则…"></textarea>
+        <div class="field-label" style="margin:14px 0 6px;">画像/记忆提示词</div>
+        <textarea class="prompt-box" id="profilePromptBox" placeholder="编辑AI如何记录画像字段与备注…"></textarea>
+
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field-item">
+            <div class="field-label">备注（记忆）保留条数</div>
+            <input type="number" class="field-value" id="maxNotesInput" style="width:100%; border:none; background:transparent;">
+          </div>
+          <div class="field-item">
+            <div class="field-label">跳级二次确认阈值</div>
+            <input type="number" class="field-value" id="jumpThresholdInput" style="width:100%; border:none; background:transparent;">
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px;">
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
+            <input type="checkbox" id="noreplyEnabledCheck"> 启用选择性拒答功能
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
+            <input type="checkbox" id="noreplyGroupCheck"> 允许群聊触发拒答
+          </label>
+          <div class="field-grid">
+            <div class="field-item">
+              <div class="field-label">拒答冷却时间（分钟）</div>
+              <input type="number" class="field-value" id="noreplyCooldownInput" style="width:100%; border:none; background:transparent;">
+            </div>
+            <div class="field-item">
+              <div class="field-label">冷却周期内最多拒答次数</div>
+              <input type="number" class="field-value" id="noreplyMaxInput" style="width:100%; border:none; background:transparent;">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn-primary" onclick="saveAllConfig()">保存全部设置</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-title">数据备份 <span class="deco-hi">以防万一</span></div>
+        <div class="field-label" style="margin-bottom:10px; line-height:1.6;">
+          会把好感度、关系、画像、拒答记录、运行时设置全部打包成一个json文件。
+          卸载插件时如果手滑勾了"删除数据"，这份备份就是唯一能救回来的东西，建议改动较大之前先导出一份。
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="document.getElementById('importFileInput').click()">导入备份</button>
+          <button class="btn-primary" onclick="exportBackup()">导出备份</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFileSelected(event)">
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="rejects" style="display:none;">
+      <div class="card">
+        <div class="section-title">拒答记录 <span class="deco-hi">不想理你的时候</span></div>
+        <div id="rejectLogContent"><div class="empty-hint">加载中…</div></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button class="btn-ghost" onclick="clearAllRejectLog()">清空全部记录</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="bottom-tabs">
+  <button class="bottom-tab active" data-panel="overview"><span class="ic">👤</span>详情</button>
+  <button class="bottom-tab" data-panel="list"><span class="ic">📊</span>列表</button>
+  <button class="bottom-tab" data-panel="relations"><span class="ic">💞</span>关系</button>
+  <button class="bottom-tab" data-panel="rejects"><span class="ic">📵</span>拒答</button>
+</div>
+
+<!-- 关系选择弹窗 -->
+<div class="modal-overlay" id="relPickerModal">
+  <div class="modal-box">
+    <div class="modal-title">切换关系</div>
+    <div class="rel-picker-list" id="relPickerList"></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button class="btn-ghost" onclick="closeRelPicker()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 跳级确认弹窗 -->
+<div class="modal-overlay" id="jumpConfirmModal">
+  <div class="modal-box">
+    <div class="modal-title">⚠️ 变化较大，确认吗？</div>
+    <div class="modal-body" id="jumpConfirmText"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeJumpConfirm()">取消</button>
+      <button class="btn-primary" onclick="confirmJump()">确认修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入备份确认弹窗（这里没用window.confirm，因为插件页iframe的sandbox没给allow-modals，原生confirm/alert在这里基本是哑的） -->
+<div class="modal-overlay" id="importConfirmModal">
+  <div class="modal-box">
+    <div class="modal-title">⚠️ 确认导入备份？</div>
+    <div class="modal-body" id="importConfirmText">导入将完全覆盖当前的好感度、关系、画像、拒答记录与运行时设置，且无法撤销。确定要继续吗？</div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeImportConfirm()">取消</button>
+      <button class="btn-primary" onclick="confirmImport()">确认导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* Bridge SDK（自实现，参考 sleep_sense 插件的稳定方案）：
+   之前的版本完全依赖"父窗口主动注入 window.AstrBotPluginPage"这个外部条件，
+   纯被动等待，注入时机本身不可控——这才是"WUI显示空数据/默认提示词不见了"
+   反复出现的根本原因，不是简单加个轮询等待就能解决的。
+
+   这次改成主动握手：如果 window.AstrBotPluginPage 还不存在，就自己实现一套
+   postMessage 协议，主动向父窗口发 "ready" 信号，父窗口回应后才算真正就绪，
+   不再依赖任何关于"对方什么时候注入完成"的时序假设。*/
+if (!window.AstrBotPluginPage) {
+(function() {
+  const CHANNEL = "astrbot-plugin-page";
+  const SELF_ORIGIN = window.location.origin;
+  const pending = new Map();
+  let counter = 0, parentOrigin = null, resolveReady;
+  const readyPromise = new Promise(r => { resolveReady = r; });
+  const targetOrigin = () => (parentOrigin && parentOrigin !== "null") ? parentOrigin : (SELF_ORIGIN !== "null" ? SELF_ORIGIN : "*");
+  const send = (kind, payload) => window.parent.postMessage({ channel: CHANNEL, kind, ...(payload||{}) }, targetOrigin());
+  const makeReq = (action, payload, timeoutMs = 8000) => new Promise((resolve, reject) => {
+    const requestId = "req_" + (++counter);
+    const timer = setTimeout(() => {
+      if (pending.has(requestId)) {
+        pending.delete(requestId);
+        reject(new Error("请求超时（" + action + "）"));
+      }
+    }, timeoutMs);
+    pending.set(requestId, {
+      resolve: (v) => { clearTimeout(timer); resolve(v); },
+      reject:  (e) => { clearTimeout(timer); reject(e); },
+    });
+    send("request", { requestId, action, ...(payload||{}) });
+  });
+  window.addEventListener("message", e => {
+    if (e.source !== window.parent) return;
+    if (parentOrigin && e.origin !== parentOrigin) return;
+    if (!parentOrigin) parentOrigin = e.origin;
+    const m = e.data;
+    if (!m || m.channel !== CHANNEL) return;
+    if (m.kind === "context") { if (resolveReady) { resolveReady(m.context); resolveReady = null; } return; }
+    if (m.kind === "response") {
+      const p = pending.get(m.requestId); if (!p) return;
+      pending.delete(m.requestId);
+      m.ok ? p.resolve(m.data) : p.reject(new Error(m.error || "bridge error"));
+    }
+  });
+  window.AstrBotPluginPage = {
+    ready: () => readyPromise,
+    apiGet: (endpoint, params) => makeReq("api:get", { endpoint, params }),
+    apiPost: (endpoint, body) => makeReq("api:post", { endpoint, body }),
+    upload: async (endpoint, file) => {
+      const fileBuffer = await file.arrayBuffer();
+      return makeReq("files:upload", {
+        endpoint,
+        fileName: file?.name || "upload.bin",
+        fileType: file?.type || "application/octet-stream",
+        fileBuffer,
+      }, 60000);
+    },
+    download: (endpoint, params, filename) => makeReq("files:download", { endpoint, params, filename }),
+  };
+  send("ready");
+  setTimeout(() => { if (resolveReady) { resolveReady({}); resolveReady = null; } }, 5000);
+})();
+}
+window.bridge = window.AstrBotPluginPage;
+const RP_PLUGIN_NAME = "astrbot_plugin_relation_portrait";
+
+async function bridgeReady() {
+  try {
+    if (window.bridge && window.bridge.ready) {
+      await window.bridge.ready();
+    }
+  } catch (e) { /* ignore, proceed anyway */ }
+}
+
+/* ===================== 全局状态 ===================== */
+let state = {
+  users: [],
+  currentUserId: null,
+  currentDetail: null,
+  config: null,
+  relationLevels: [],
+  rejectLog: {},
+  pendingFavourValue: null,
+  pendingRelTarget: null,
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ===================== 头像 ===================== */
+// 不直接在<img>里跨域请求qlogo.cn——实测部分手机/网络环境下，
+// sandbox iframe里的裸跨域图片请求会卡住不报错也不超时，表现就是空白圆圈。
+// 改成走window.bridge.apiGet间接拿（服务端代为请求qlogo.cn再转成data_url返回），
+// 至少能跟其它已验证可用的数据请求走同一条已经打通的路。
+const avatarCache = new Map(); // user_id -> data_url字符串 | 'FAILED'
+const avatarInflight = new Map(); // user_id -> 正在进行中的请求Promise（同一个人短时间内多处同时要头像时去重用）
+
+function avatarPlaceholderHtml(qq, fallbackChar) {
+  const uid = String(qq == null ? '' : qq);
+  const safeChar = escapeHtml((fallbackChar || '?').slice(0, 1));
+  const cached = avatarCache.get(uid);
+  if (cached && cached !== 'FAILED') {
+    return `<img data-avatar-uid="${escapeHtml(uid)}" data-avatar-fallback="${safeChar}" src="${cached}" alt="" onerror="avatarOnError(this)">`;
+  }
+  return `<span data-avatar-uid="${escapeHtml(uid)}" data-avatar-fallback="${safeChar}">${safeChar}</span>`;
+}
+
+// 兜底：图片标签本身加载/解码失败时（不管是什么原因），退回成首字母占位，
+// 并清掉这条缓存——免得一条坏掉的结果在整个页面会话里被反复复用、永远显示裂图。
+function avatarOnError(imgEl) {
+  const uid = imgEl.dataset.avatarUid || '';
+  const fallback = imgEl.dataset.avatarFallback || '?';
+  avatarCache.delete(uid);
+  const span = document.createElement('span');
+  span.dataset.avatarUid = uid;
+  span.dataset.avatarFallback = fallback;
+  span.textContent = fallback;
+  imgEl.replaceWith(span);
+}
+
+function fetchAvatarDataUrl(uid) {
+  if (avatarCache.has(uid)) {
+    const v = avatarCache.get(uid);
+    return Promise.resolve(v === 'FAILED' ? null : v);
+  }
+  if (avatarInflight.has(uid)) return avatarInflight.get(uid);
+  if (!/^\d+$/.test(uid)) { avatarCache.set(uid, 'FAILED'); return Promise.resolve(null); }
+
+  const p = (async () => {
+    try {
+      const res = await window.bridge.apiGet('avatar', { user_id: uid });
+      const url = res && res.data_url;
+      avatarCache.set(uid, url || 'FAILED');
+      return url || null;
+    } catch (e) {
+      avatarCache.set(uid, 'FAILED');
+      return null;
+    } finally {
+      avatarInflight.delete(uid);
+    }
+  })();
+  avatarInflight.set(uid, p);
+  return p;
+}
+
+// 渲染函数把容器innerHTML设置好之后调用一下这个，把还没拿到图的占位符异步换成真实头像。
+// 用data-avatar-uid查找而不是保留dom引用，是因为拿到结果的时候用户可能已经切换了页面/重新渲染过，
+// 这样自然失效，不会报错也不会把图片塞错地方。
+function hydrateAvatars(root) {
+  const seen = new Set();
+  root.querySelectorAll('span[data-avatar-uid]').forEach(node => {
+    const uid = node.dataset.avatarUid;
+    if (!uid || seen.has(uid)) return;
+    seen.add(uid);
+    fetchAvatarDataUrl(uid).then(url => {
+      if (!url) return;
+      document.querySelectorAll(`span[data-avatar-uid="${uid}"]`).forEach(n => {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.dataset.avatarUid = uid;
+        img.dataset.avatarFallback = n.dataset.avatarFallback || '?';
+        img.onerror = () => avatarOnError(img);
+        img.src = url;
+        n.replaceWith(img);
+      });
+    });
+  });
+}
+
+/* ===================== Tab 切换 ===================== */
+function switchTab(panelName) {
+  document.querySelectorAll('.tab-panel').forEach(p => { p.style.display = (p.dataset.panel === panelName) ? '' : 'none'; });
+  document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === panelName));
+  document.querySelectorAll('.bottom-tab').forEach(t => t.classList.toggle('active', t.dataset.panel === panelName));
+
+  if (panelName === 'list') renderRanking();
+  if (panelName === 'relations') renderRelationConfigTab();
+  if (panelName === 'rejects') renderRejectLog();
+}
+document.querySelectorAll('.main-tab').forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
+document.querySelectorAll('.bottom-tab').forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.panel)));
+
+function setTheme(t, el) {
+  document.body.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  if (state.config) state.config.ui_theme = t;
+  // sandbox iframe（无allow-same-origin）禁用localStorage，主题偏好改为存后端runtime_settings.json
+  window.bridge.apiPost('config', { config: { ui_theme: t } }).catch(() => {});
+}
+
+/* ===================== 数据加载 ===================== */
+async function loadUsers() {
+  try {
+    const res = await window.bridge.apiGet('users');
+    state.users = res || [];
+  } catch (e) {
+    state.users = [];
+  }
+  renderUserList();
+  if (state.users.length && !state.currentUserId) {
+    selectUser(state.users[0].user_id);
+  }
+}
+
+async function loadConfig() {
+  try {
+    const res = await window.bridge.apiGet('config');
+    state.config = res || {};
+    state.relationLevels = state.config.relationship_levels || [];
+  } catch (e) {
+    state.config = {};
+    state.relationLevels = [];
+  }
+}
+
+function renderUserList() {
+  const container = document.getElementById('userListContent');
+  document.getElementById('userCount').textContent = state.users.length;
+  if (!state.users.length) {
+    container.innerHTML = '<div class="empty-hint">还没有任何用户数据，等TA来跟我聊聊吧～</div>';
+    return;
+  }
+  container.innerHTML = state.users.map(u => {
+    const isCouple = (u.relationship || '').includes('伴侣');
+    const name = u.nickname || u.user_id;
+    return `
+      <div class="user-card ${u.user_id === state.currentUserId ? 'active' : ''}" onclick="selectUser('${u.user_id}')">
+        <div class="avatar">${avatarPlaceholderHtml(u.user_id, name)}</div>
+        <div class="user-meta">
+          <div class="user-name">${escapeHtml(name)}${u.is_admin ? '（管理员）' : ''}</div>
+          <div class="user-sub">好感度 ${u.favour}</div>
+        </div>
+        <div class="mini-tag ${isCouple ? 'couple' : ''}">${escapeHtml(u.relationship || '陌生人')}</div>
+      </div>`;
+  }).join('');
+  hydrateAvatars(container);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+
+async function selectUser(userId) {
+  state.currentUserId = userId;
+  renderUserList();
+  const container = document.getElementById('overviewContent');
+  container.innerHTML = '<div class="card"><div class="empty-hint">加载中…</div></div>';
+  try {
+    const res = await window.bridge.apiGet('user_detail', { user_id: userId });
+    state.currentDetail = res || null;
+  } catch (e) {
+    state.currentDetail = null;
+  }
+  renderOverview();
+}
+
+/* ===================== 用户详情渲染 ===================== */
+function renderOverview() {
+  const container = document.getElementById('overviewContent');
+  const d = state.currentDetail;
+  if (!d) {
+    container.innerHTML = '<div class="card"><div class="empty-hint">加载失败，请重试</div></div>';
+    return;
+  }
+  const rel = d.relation || {};
+  const meta = d.favour_meta || { min: -50, max: 60, is_admin: false };
+  const favour = rel.favour ?? 0;
+  const range = meta.max - meta.min || 1;
+  const pct = Math.max(0, Math.min(100, ((favour - meta.min) / range) * 100));
+  const name = d.nickname || d.user_id;
+  const isCouple = (rel.relationship || '').includes('伴侣');
+  const tags = rel.tags || [];
+
+  container.innerHTML = `
+    <div class="card relation-card ${isCouple ? 'is-couple' : ''}">
+      ${isCouple ? '<span class="crown-badge">👑</span>' : ''}
+      <div class="relation-top">
+        <div class="relation-top-identity">
+          <div class="avatar-lg">${avatarPlaceholderHtml(d.user_id, name)}</div>
+          <div class="relation-top-meta">
+            <div class="relation-name">${escapeHtml(name)} ${meta.is_admin ? '<span class="deco-hi">管理员</span>' : ''}</div>
+            <div class="relation-id">QQ: ${escapeHtml(d.user_id)}</div>
+          </div>
+        </div>
+        <div class="stamp ${isCouple ? 'couple-stamp' : ''}" onclick="openRelPicker()">${isCouple ? '💗' : '🏷️'} ${escapeHtml(rel.relationship || '陌生人')} <span class="pin">点击切换</span></div>
+      </div>
+
+      <div class="attitude-line">💭 我对TA的真实印象：<b>${escapeHtml(rel.attitude || '中立')}</b></div>
+
+      <div class="favour-row">
+        <div class="favour-ring" style="--pct: ${pct}">          <div class="favour-num">${favour}</div>
+        </div>
+        <div class="favour-info">
+          <div class="favour-range">${meta.is_admin ? '管理员' : '普通用户'}专属区间：${meta.min} ~ ${meta.max}</div>
+          <div class="tag-group" id="tagGroupArea">
+            ${tags.map((t, i) => `<span class="rel-tag" onclick="removeTag(${i})">${escapeHtml(t)} ✕</span>`).join('')}
+            <span class="rel-tag add" onclick="addTag()">+ 添加标签</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <input type="range" min="${meta.min}" max="${meta.max}" value="${favour}" id="favourSlider"
+               oninput="document.getElementById('favourSliderVal').textContent=this.value"
+               onchange="onFavourSliderChange(this.value)">
+        <div class="slider-labels"><span>${meta.min}</span><span id="favourSliderVal">${favour}</span><span>${meta.max}</span></div>
+      </div>
+
+      <div class="admin-note">💡 ${meta.is_admin ? '该用户为<b>管理员分组</b>，是可被设为受限关系（如伴侣）的对象之一。' : '该用户为<b>普通用户分组</b>，无法被设置为标记「仅管理员可设」的关系等级。'}</div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="section-title">用户画像 <span class="deco-hi">悄悄记下的小本本</span></div>
+      <div class="field-grid" id="profileFieldsArea"></div>
+    </div>
+  `;
+  renderProfileFields();
+  hydrateAvatars(container);
+}
+
+function renderProfileFields() {
+  const d = state.currentDetail;
+  if (!d) return;
+  const area = document.getElementById('profileFieldsArea');
+  const profile = d.profile || {};
+  const fields = (d.allowed_fields || []).filter(f => f !== '备注');
+
+  let html = fields.map(f => {
+    const val = profile[f] || '';
+    return `
+      <div class="field-item">
+        <div class="field-label">${escapeHtml(f)}</div>
+        <div class="field-value ${val ? '' : 'empty'}" contenteditable="true"
+             data-field="${escapeHtml(f)}"
+             onblur="onProfileFieldBlur(this)"
+             onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">${val ? escapeHtml(val) : '点击填写…'}</div>
+      </div>`;
+  }).join('');
+
+  html += `<div class="field-item add-field" onclick="addCustomFieldPrompt()">+ 自定义字段</div>`;
+  area.innerHTML = html;
+
+  // 备注（记忆）单独渲染在下方
+  const notesRaw = profile['备注'] || '';
+  const notes = notesRaw ? notesRaw.split(/[；;]/).map(s => s.trim()).filter(Boolean) : [];
+  const notesHtml = `
+    <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); grid-column: 1 / -1;">
+      <div class="field-label" style="margin-bottom:8px; font-size:11px;">💭 备注记忆（最近 ${state.config?.profile_max_notes_count ?? 5} 条，自动滚动淘汰）</div>
+      ${notes.length ? notes.map((n, i) => `
+        <div class="note-row">
+          <span>${i + 1}. ${escapeHtml(n)}</span>
+          <span class="del" onclick="deleteNoteItem(${i + 1})">删除</span>
+        </div>`).join('') : '<div class="empty-hint" style="padding:10px 0;">暂无备注记忆</div>'}
+    </div>`;
+  area.innerHTML += notesHtml;
+}
+
+async function onProfileFieldBlur(el) {
+  const field = el.dataset.field;
+  const value = el.textContent.trim();
+  if (value === '点击填写…') return;
+  try {
+    await window.bridge.apiPost('update_profile', { user_id: state.currentUserId, field, value });
+    showToast(`已更新「${field}」`);
+    await selectUser(state.currentUserId);
+  } catch (e) {
+    showToast('保存失败，请重试');
+  }
+}
+
+function addCustomFieldPrompt() {
+  const field = prompt('请输入新增字段名（须已在插件配置的允许字段列表中，否则无法保存）：');
+  if (!field) return;
+  const value = prompt(`「${field}」的内容：`) || '';
+  window.bridge.apiPost('update_profile', { user_id: state.currentUserId, field: field.trim(), value: value.trim() })
+    .then((res) => {
+      if (res && res.success) { showToast('已添加'); selectUser(state.currentUserId); }
+      else { showToast((res && res.message) || '字段不在允许列表中'); }
+    })
+    .catch(() => showToast('保存失败'));
+}
+
+async function deleteNoteItem(index) {
+  try {
+    await window.bridge.apiPost('delete_profile_field', { user_id: state.currentUserId, field: String(index) });
+    showToast('已删除该条记忆');
+    await selectUser(state.currentUserId);
+  } catch (e) {
+    showToast('删除失败');
+  }
+}
+
+/* ===================== 好感度滑块 / 标签 ===================== */
+function onFavourSliderChange(val) {
+  applyFavourChange(parseInt(val, 10), false);
+}
+
+async function applyFavourChange(favour, confirmJumpFlag) {
+  try {
+    const res = await window.bridge.apiPost('update_relation', {
+      user_id: state.currentUserId, favour, confirm_jump: !!confirmJumpFlag,
+    });
+    if (res && res.need_confirm) {
+      state.pendingFavourValue = favour;
+      document.getElementById('jumpConfirmText').textContent = res.message;
+      document.getElementById('jumpConfirmModal').classList.add('show');
+      return;
+    }
+    if (res && res.success) {
+      showToast('好感度已更新');
+      await selectUser(state.currentUserId);
+    } else {
+      showToast((res && res.error) || '更新失败');
+    }
+  } catch (e) {
+    showToast('网络错误，更新失败');
+  }
+}
+
+function closeJumpConfirm() {
+  document.getElementById('jumpConfirmModal').classList.remove('show');
+  state.pendingFavourValue = null;
+  selectUser(state.currentUserId); // 还原滑块显示
+}
+
+function confirmJump() {
+  document.getElementById('jumpConfirmModal').classList.remove('show');
+  if (state.pendingFavourValue !== null) {
+    applyFavourChange(state.pendingFavourValue, true);
+    state.pendingFavourValue = null;
+  }
+}
+
+function addTag() {
+  const tag = prompt('给这个人加一个小标签吧（比如"小天使"）：');
+  if (!tag || !tag.trim()) return;
+  const current = (state.currentDetail.relation.tags || []).slice();
+  current.push(tag.trim());
+  window.bridge.apiPost('update_relation', { user_id: state.currentUserId, tags: current })
+    .then(() => { showToast('已添加标签'); selectUser(state.currentUserId); })
+    .catch(() => showToast('添加失败'));
+}
+
+function removeTag(index) {
+  const current = (state.currentDetail.relation.tags || []).slice();
+  current.splice(index, 1);
+  window.bridge.apiPost('update_relation', { user_id: state.currentUserId, tags: current })
+    .then(() => { showToast('已移除标签'); selectUser(state.currentUserId); })
+    .catch(() => showToast('移除失败'));
+}
+
+/* ===================== 关系切换弹窗 ===================== */
+function openRelPicker() {
+  const d = state.currentDetail;
+  if (!d) return;
+  const levels = d.relationship_levels || state.relationLevels || [];
+  const isAdmin = d.favour_meta?.is_admin;
+  const list = document.getElementById('relPickerList');
+  list.innerHTML = levels.map(lv => {
+    const disabled = lv.admin_only && !isAdmin;
+    return `
+      <div class="rel-picker-item ${disabled ? 'disabled' : ''}" ${disabled ? '' : `onclick="pickRelationship('${escapeHtml(lv.name)}')"`}>
+        <span>${escapeHtml(lv.name)}</span>
+        <span class="lock">${lv.admin_only ? (disabled ? '🔒仅管理员可设' : '🔒') : ''}</span>
+      </div>`;
+  }).join('');
+  document.getElementById('relPickerModal').classList.add('show');
+}
+function closeRelPicker() { document.getElementById('relPickerModal').classList.remove('show'); }
+
+async function pickRelationship(name) {
+  closeRelPicker();
+  try {
+    const res = await window.bridge.apiPost('update_relation', { user_id: state.currentUserId, relationship: name });
+    if (res && res.success) { showToast(`关系已切换为「${name}」`); await selectUser(state.currentUserId); }
+    else { showToast((res && res.error) || '切换失败'); }
+  } catch (e) {
+    showToast('网络错误，切换失败');
+  }
+}
+
+/* ===================== 好感度列表 Tab ===================== */
+function renderRanking() {
+  const container = document.getElementById('rankingContent');
+  if (!state.users.length) {
+    container.innerHTML = '<div class="empty-hint">暂无数据</div>';
+  } else {
+    const sorted = state.users.slice().sort((a, b) => b.favour - a.favour);
+    const maxAbs = Math.max(...sorted.map(u => Math.abs(u.favour)), 1);
+    container.innerHTML = sorted.map((u, i) => {
+      const name = u.nickname || u.user_id;
+      const widthPct = Math.max(2, (Math.abs(u.favour) / maxAbs) * 100);
+      const isCouple = (u.relationship || '').includes('伴侣');
+      return `
+        <div class="rank-row" onclick="selectUser('${u.user_id}'); switchTab('overview');">
+          <div class="rank-no">${i + 1}</div>
+          <div class="avatar" style="width:30px;height:30px;">${avatarPlaceholderHtml(u.user_id, name)}</div>
+          <div style="flex:1; font-size:13px; font-weight:600;">${escapeHtml(name)}</div>
+          <div class="rank-bar-bg"><div class="rank-bar-fill" style="width:${widthPct}%; ${isCouple ? `background:var(--tag-couple-bg);` : ''}"></div></div>
+          <div class="rank-val">${u.favour}</div>
+        </div>`;
+    }).join('');
+    hydrateAvatars(container);
+  }
+
+  const limitArea = document.getElementById('groupLimitContent');
+  if (!state.config || Object.keys(state.config).length === 0) {
+    limitArea.innerHTML = '<div class="empty-hint">加载中…</div>';
+  } else {
+    const c = state.config;
+    limitArea.innerHTML = `
+      <div class="field-item"><div class="field-label">管理员分组区间</div><div class="field-value">${c.admin_min_favour} ~ ${c.admin_max_favour}</div></div>
+      <div class="field-item"><div class="field-label">普通用户区间</div><div class="field-value">${c.user_min_favour} ~ ${c.user_max_favour}</div></div>
+      <div class="field-item"><div class="field-label">管理员名单</div><div class="field-value">${(c.admin_ids || []).join('、') || '未设置'}</div></div>
+      <div class="field-item"><div class="field-label">单次最大波动</div><div class="field-value">+${c.max_increase} / -${c.max_decrease}</div></div>
+    `;
+  }
+}
+
+/* ===================== 关系等级配置 Tab ===================== */
+function renderRelationConfigTab() {
+  renderRelationLevelList();
+  // 如果配置确实还没加载完成（空对象），不要用空字符串覆盖输入框，
+  // 否则用户会看到"提示词被清空了"，而不是"还在加载中"——这是导致
+  // "感觉默认提示词不见了"的真正原因，提示词本身在后端是有完整默认值的。
+  if (!state.config || Object.keys(state.config).length === 0) {
+    return;
+  }
+  document.getElementById('favourPromptBox').value = state.config?.favour_instruction_prompt || '';
+  document.getElementById('noreplyPromptBox').value = state.config?.noreply_prompt || '';
+  document.getElementById('profilePromptBox').value = state.config?.profile_prompt || '';
+  document.getElementById('maxNotesInput').value = state.config?.profile_max_notes_count ?? 5;
+  document.getElementById('jumpThresholdInput').value = state.config?.jump_confirm_threshold ?? 40;
+  document.getElementById('noreplyEnabledCheck').checked = !!state.config?.noreply_enabled;
+  document.getElementById('noreplyGroupCheck').checked = !!state.config?.noreply_allow_group;
+  document.getElementById('noreplyCooldownInput').value = state.config?.noreply_cooldown_minutes ?? 10;
+  document.getElementById('noreplyMaxInput').value = state.config?.noreply_max_per_cooldown ?? 1;
+}
+
+function renderRelationLevelList() {
+  const container = document.getElementById('relationLevelList');
+  container.innerHTML = state.relationLevels.map((lv, i) => `
+    <div class="relation-config-item">
+      <input type="text" value="${escapeHtml(lv.name)}" onchange="updateLevelField(${i}, 'name', this.value)">
+      <div class="range-text">
+        区间
+        <input type="number" value="${lv.min}" onchange="updateLevelField(${i}, 'min', parseInt(this.value,10))">
+        ~
+        <input type="number" value="${lv.max}" onchange="updateLevelField(${i}, 'max', parseInt(this.value,10))">
+      </div>
+      <span class="lock-badge ${lv.admin_only ? '' : 'off'}" onclick="toggleAdminOnly(${i})">${lv.admin_only ? '仅管理员可设' : '所有人可达'}</span>
+      <span class="del-level" onclick="deleteRelationLevel(${i})">删除</span>
+    </div>
+  `).join('');
+}
+
+function updateLevelField(index, key, value) {
+  state.relationLevels[index][key] = value;
+}
+function toggleAdminOnly(index) {
+  state.relationLevels[index].admin_only = !state.relationLevels[index].admin_only;
+  renderRelationLevelList();
+}
+function deleteRelationLevel(index) {
+  state.relationLevels.splice(index, 1);
+  renderRelationLevelList();
+}
+function addRelationLevel() {
+  state.relationLevels.push({ name: '新关系', min: 0, max: 10, admin_only: false });
+  renderRelationLevelList();
+}
+
+async function saveRelationLevels() {
+  try {
+    const res = await window.bridge.apiPost('relationship_levels', { levels: state.relationLevels });
+    if (res && res.success) showToast('关系等级已保存');
+    else showToast((res && res.error) || '保存失败');
+  } catch (e) {
+    showToast('网络错误，保存失败');
+  }
+}
+
+async function saveAllConfig() {
+  const payload = {
+    favour_instruction_prompt: document.getElementById('favourPromptBox').value,
+    noreply_prompt: document.getElementById('noreplyPromptBox').value,
+    profile_prompt: document.getElementById('profilePromptBox').value,
+    profile_max_notes_count: parseInt(document.getElementById('maxNotesInput').value, 10) || 5,
+    jump_confirm_threshold: parseInt(document.getElementById('jumpThresholdInput').value, 10) || 0,
+    noreply_enabled: document.getElementById('noreplyEnabledCheck').checked,
+    noreply_allow_group: document.getElementById('noreplyGroupCheck').checked,
+    noreply_cooldown_minutes: parseInt(document.getElementById('noreplyCooldownInput').value, 10) || 10,
+    noreply_max_per_cooldown: parseInt(document.getElementById('noreplyMaxInput').value, 10) || 1,
+  };
+  try {
+    const res = await window.bridge.apiPost('config', { config: payload });
+    if (res && res.success) {
+      showToast('设置已保存');
+      await loadConfig();
+    } else {
+      showToast((res && res.error) || '保存失败');
+    }
+  } catch (e) {
+    showToast('网络错误，保存失败');
+  }
+}
+
+/* ===================== 数据备份（导出 / 导入） ===================== */
+let pendingImportFile = null;
+
+async function exportBackup() {
+  try {
+    const ts = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const filename = `relation_portrait_backup_${ts.getFullYear()}${pad(ts.getMonth()+1)}${pad(ts.getDate())}_${pad(ts.getHours())}${pad(ts.getMinutes())}${pad(ts.getSeconds())}.json`;
+    await window.bridge.download('export', {}, filename);
+    showToast('备份已开始下载');
+  } catch (e) {
+    showToast('导出失败：' + (e && e.message ? e.message : '网络错误'));
+  }
+}
+
+function handleImportFileSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = ''; // 允许连续两次选同一个文件也能触发onchange
+  if (!file) return;
+  pendingImportFile = file;
+  document.getElementById('importConfirmModal').classList.add('show');
+}
+
+function closeImportConfirm() {
+  document.getElementById('importConfirmModal').classList.remove('show');
+  pendingImportFile = null;
+}
+
+async function confirmImport() {
+  document.getElementById('importConfirmModal').classList.remove('show');
+  const file = pendingImportFile;
+  pendingImportFile = null;
+  if (!file) return;
+  try {
+    const res = await window.bridge.upload('import', file);
+    if (res && res.success) {
+      showToast('导入成功，正在刷新…');
+      state.currentUserId = null;
+      await loadConfig();
+      await loadUsers();
+      refreshActivePanel();
+    } else {
+      showToast((res && res.error) || '导入失败');
+    }
+  } catch (e) {
+    showToast('导入失败：' + (e && e.message ? e.message : '网络错误'));
+  }
+}
+
+/* ===================== 拒答记录 Tab ===================== */
+async function renderRejectLog() {
+  const container = document.getElementById('rejectLogContent');
+  container.innerHTML = '<div class="empty-hint">加载中…</div>';
+  try {
+    const res = await window.bridge.apiGet('reject_log');
+    state.rejectLog = res || {};
+  } catch (e) {
+    state.rejectLog = {};
+  }
+  const entries = Object.entries(state.rejectLog);
+  if (!entries.length) {
+    container.innerHTML = '<div class="empty-hint">暂无拒答记录，大家都被好好对待着～</div>';
+    return;
+  }
+  entries.sort((a, b) => b[1].count_total - a[1].count_total);
+  container.innerHTML = entries.map(([uid, log]) => {
+    const userMeta = state.users.find(u => u.user_id === uid);
+    const name = (userMeta && userMeta.nickname) || uid;
+    const historyHtml = (log.history || []).slice(-3).reverse().map(h => `
+      <div class="reject-history-item">[${escapeHtml(h.time)}] 好感${h.favour} · ${h.is_group ? '群聊' : '私聊'}：${escapeHtml(h.content || '(无文本)')}</div>
+    `).join('');
+    return `
+      <div class="reject-row">
+        <div class="reject-row-top">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="avatar" style="width:28px;height:28px;">${avatarPlaceholderHtml(uid, name)}</div>
+            <span style="font-weight:600; font-size:13px;">${escapeHtml(name)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="reject-count">${log.count_total} 次</span>
+            <span class="del-level" onclick="clearUserRejectLog('${uid}')">清除</span>
+          </div>
+        </div>
+        ${historyHtml}
+      </div>`;
+  }).join('');
+  hydrateAvatars(container);
+}
+
+async function clearUserRejectLog(uid) {
+  if (!confirm('确定清除该用户的拒答记录吗？')) return;
+  try {
+    await window.bridge.apiPost('reject_log/clear', { user_id: uid });
+    showToast('已清除');
+    renderRejectLog();
+  } catch (e) {
+    showToast('清除失败');
+  }
+}
+
+async function clearAllRejectLog() {
+  if (!confirm('确定清空全部拒答记录吗？此操作不可撤销。')) return;
+  try {
+    await window.bridge.apiPost('reject_log/clear', {});
+    showToast('已清空全部记录');
+    renderRejectLog();
+  } catch (e) {
+    showToast('清空失败');
+  }
+}
+
+/* ===================== 初始化 ===================== */
+(async function init() {
+  await bridgeReady();
+  await loadConfig();
+
+  const savedTheme = state.config?.ui_theme;
+  if (savedTheme) {
+    document.body.setAttribute('data-theme', savedTheme);
+    document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.t === savedTheme));
+  }
+
+  await loadUsers();
+
+  // 数据全部加载完成后，重新渲染当前激活的面板。
+  // 否则如果用户在loadConfig()/loadUsers()完成之前就点了"列表"或"关系"标签，
+  // 会看到state.config还是空对象时渲染出来的undefined~undefined，
+  // 而且点击切换标签才会触发渲染，加载完成后也不会自动刷新，必须主动补一次。
+  refreshActivePanel();
+})();
+
+function refreshActivePanel() {
+  let activePanel = 'overview';
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    if (getComputedStyle(p).display !== 'none') activePanel = p.dataset.panel;
+  });
+  if (activePanel === 'list') renderRanking();
+  else if (activePanel === 'relations') renderRelationConfigTab();
+  else if (activePanel === 'rejects') renderRejectLog();
+  else if (activePanel === 'overview' && state.currentUserId) selectUser(state.currentUserId);
+}
+
+/* type="module" 脚本不会自动把顶层函数暴露到全局 window，
+   而页面大量使用 onclick="xxx()" 这种内联事件绑定依赖全局可见性，
+   这里统一显式挂载，确保所有内联事件正常工作 */
+Object.assign(window, {
+  addCustomFieldPrompt, addRelationLevel, addTag, applyFavourChange,
+  clearAllRejectLog, clearUserRejectLog, closeJumpConfirm, closeRelPicker,
+  confirmJump, deleteNoteItem, deleteRelationLevel, onFavourSliderChange,
+  onProfileFieldBlur, openRelPicker, pickRelationship, removeTag,
+  saveAllConfig, saveRelationLevels, selectUser, setTheme, switchTab,
+  toggleAdminOnly, updateLevelField,
+  exportBackup, handleImportFileSelected, closeImportConfirm, confirmImport,
+  avatarOnError,
+});
+</script>
+
+</body>
+</html>

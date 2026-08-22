@@ -1,0 +1,125 @@
+{
+    "session_based": {
+        "description": "是否启用会话独立的状态系统",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后，每个群聊/私聊的好感度与画像将独立计算，关闭则使用全局统一状态（同一用户跨群共用）。修改后建议重载插件生效。"
+    },
+    "debug_log_level": {
+        "description": "日志级别",
+        "type": "string",
+        "default": "INFO",
+        "hint": "可选：DEBUG（详细调试信息）或 INFO（只输出关键信息）"
+    },
+    "admin_ids": {
+        "description": "管理员QQ号列表",
+        "type": "list",
+        "default": [],
+        "hint": "管理员拥有独立的好感度区间，且部分关系等级（如伴侣）只有管理员可设置"
+    },
+    "user_min_favour": {
+        "description": "普通用户好感度下限",
+        "type": "int",
+        "default": -50
+    },
+    "user_max_favour": {
+        "description": "普通用户好感度上限",
+        "type": "int",
+        "default": 60
+    },
+    "admin_min_favour": {
+        "description": "管理员好感度下限",
+        "type": "int",
+        "default": -100
+    },
+    "admin_max_favour": {
+        "description": "管理员好感度上限",
+        "type": "int",
+        "default": 150
+    },
+    "max_increase": {
+        "description": "单次最大好感度提升",
+        "type": "int",
+        "default": 5
+    },
+    "max_decrease": {
+        "description": "单次最大好感度下降",
+        "type": "int",
+        "default": 5
+    },
+    "jump_confirm_threshold": {
+        "description": "好感度跳变确认阈值",
+        "type": "int",
+        "default": 40,
+        "hint": "单次变化超过这个值时，需要额外确认才会生效，避免AI异常输出导致好感度突变"
+    },
+    "favour_instruction_prompt": {
+        "description": "好感度系统提示词",
+        "type": "text",
+        "default": "",
+        "hint": "留空则使用代码内置的默认提示词。这里填写后会覆盖默认值。可用占位符 {noreply_section}，会被替换成下面的拒答提示词内容"
+    },
+    "noreply_prompt": {
+        "description": "拒答（门禁）规则提示词",
+        "type": "text",
+        "default": "",
+        "hint": "留空则使用代码内置的默认拒答规则。会被插入到好感度提示词的 {noreply_section} 占位符位置"
+    },
+    "profile_prompt": {
+        "description": "用户画像系统提示词",
+        "type": "text",
+        "default": "",
+        "hint": "留空则使用代码内置的默认提示词。可用变量：{profile_summary}、{allowed_fields_display}、{max_notes_count}"
+    },
+    "profile_max_notes_count": {
+        "description": "画像备注最多保留条数",
+        "type": "int",
+        "default": 5
+    },
+    "noreply_enabled": {
+        "description": "开启选择性拒答（门禁）",
+        "type": "bool",
+        "default": true,
+        "hint": "好感度极低时，AI可以自主选择不回复对方消息"
+    },
+    "noreply_allow_group": {
+        "description": "拒答功能是否在群聊中也生效",
+        "type": "bool",
+        "default": false
+    },
+    "noreply_cooldown_minutes": {
+        "description": "拒答冷却时间（分钟）",
+        "type": "int",
+        "default": 10
+    },
+    "noreply_max_per_cooldown": {
+        "description": "冷却时间内最多拒答次数",
+        "type": "int",
+        "default": 1
+    },
+    "initial_favour": {
+        "description": "新用户初始好感度",
+        "type": "int",
+        "default": 20
+    },
+    "initial_attitude": {
+        "description": "新用户初始印象",
+        "type": "string",
+        "default": "中立"
+    },
+    "initial_relationship": {
+        "description": "新用户初始关系",
+        "type": "string",
+        "default": "陌生人"
+    },
+    "allow_profile_in_group": {
+        "description": "是否允许在群聊中记录用户画像",
+        "type": "bool",
+        "default": false
+    },
+    "admin_permission_denied_msg": {
+        "description": "权限不足提示语",
+        "type": "string",
+        "default": "错误：此命令仅限管理员使用。"
+    }
+}
